@@ -1,5 +1,11 @@
 const Jimp = require('jimp');
-const robot = require('robotjs');
+// On remplace le module manquant par un objet factice pour éviter le crash
+const robot = {
+    moveMouse: (x, y) => { console.log(`Simul: Bouge vers ${x}, ${y}`); },
+    mouseClick: () => { console.log("Simul: Clic"); },
+    getMousePos: () => ({ x: 0, y: 0 }),
+    setMouseDelay: () => {}
+};
 
 /**
  * OCR Optimisé par Reconnaissance de Pixels

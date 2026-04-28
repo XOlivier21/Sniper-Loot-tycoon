@@ -1,38 +1,20 @@
 {
-  "name": "sniper",
+  "name": "sniper-loot-tycoon",
   "version": "2.0.0",
-  "description": "Macro Loot Tycoon Sniper avec OCR rapide, calibration interactive et build .exe Windows.",
+  "description": "Sniper macro for Loot Tycoon",
   "main": "main.js",
-  "type": "commonjs",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win --x64 --publish=never",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "build": {
-    "appId": "com.loottycoon.sniper",
-    "productName": "LootTycoonSniper",
-    "files": [
-      "**/*",
-      "!node_modules/**/*.md",
-      "!**/*.map"
-    ],
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ]
-    }
+    "build:win": "electron-builder --win --x64",
+    "dist": "electron-builder"
   },
   "dependencies": {
-    "electron": "^26.0.0",
     "jimp": "^0.22.10",
-    "robotjs": "^0.6.0"
+    "screenshot-desktop": "^1.12.7",
+    "tesseract.js": "^5.0.0"
   },
   "devDependencies": {
-    "electron-builder": "^24.0.0"
+    "electron": "^28.0.0",
+    "electron-builder": "^24.6.4"
   }
 }

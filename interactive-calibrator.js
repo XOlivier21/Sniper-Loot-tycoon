@@ -1,4 +1,10 @@
-const robot = require('robotjs');
+// On remplace l'ancien robotjs par un simulateur vide pour l'instant
+const robot = {
+    moveMouse: (x, y) => { console.log(`Déplacement vers ${x}, ${y}`); },
+    mouseClick: () => { console.log("Clic simulé"); },
+    getMousePos: () => ({ x: 0, y: 0 }),
+    setMouseDelay: () => {}
+};
 const { BrowserWindow } = require('electron');
 
 class InteractiveCalibrator {
