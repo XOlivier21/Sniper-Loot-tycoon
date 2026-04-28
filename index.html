@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loot Tycoon Sniper</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 10px; min-height: 100vh; }
+    .app { max-width: 1000px; margin: 0 auto; background: #0f1419; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; height: 95vh; }
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; text-align: center; border-bottom: 2px solid #667eea; }
+    .header h1 { font-size: 2.2em; margin-bottom: 5px; font-weight: 800; }
+    .content { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; overflow-y: auto; flex: 1; }
+    .panel { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 8px; padding: 15px; display: flex; flex-direction: column; }
+    .panel h2 { color: #5b9fd8; font-size: 1.15em; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #667eea; }
+    .status { background: #1a1f2e; border-radius: 6px; padding: 12px; border-left: 4px solid #cbd5e0; margin-bottom: 12px; }
+    .status.running { border-left-color: #48bb78; background: rgba(72,187,120,0.1); }
+    .status-indicator { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #e2e8f0; }
+    .button-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    button { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9em; transition: all 0.3s; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #5568d3; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+    .btn-success { background: #48bb78; color: white; }
+    .btn-success:hover:not(:disabled) { background: #38a169; }
+    .btn-danger { background: #f56565; color: white; }
+    .btn-danger:hover:not(:disabled) { background: #e53e3e; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats-box { background: #0f1419; border: 1px solid #2d3748; border-radius: 6px; padding: 12px; display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 10px; }
+    .stat-item { background: #1a1f2e; padding: 12px; border-radius: 6px; border-left: 3px solid #667eea; text-align: center; }
+    .stat-label { color: #a0aec0; font-size: 0.85em; margin-bottom: 5px; }
+    .stat-value { color: #5b9fd8; font-size: 2em; font-weight: bold; }
+    .criteria-input { display: grid; grid-template-columns: 1fr 0.8fr auto; gap: 8px; margin-bottom: 10px; }
+    select, input { background: #2d3748; color: #e2e8f0; border: 1px solid #4a5568; padding: 8px 12px; border-radius: 6px; font-size: 0.9em; }
+    select:focus, input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 8px rgba(102,126,234,0.3); }
+    .criteria-list { background: #0f1419; border-radius: 6px; max-height: 200px; overflow-y: auto; border: 1px solid #2d3748; margin-top: 8px; }
+    .criteria-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #2d3748; }
+    .config-item { display: flex; flex-direction: column; }
+    .config-item label { color: #a0aec0; font-size: 0.8em; margin-bottom: 4px; }
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .log-box { background: #0f1419; border: 1px solid #2d3748; border-radius: 6px; padding: 10px; max-height: 150px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.8em; line-height: 1.4; }
+    .log-entry { padding: 2px 0; }
+    .log-success { color: #48bb78; }
+    .log-error { color: #f56565; }
+    .log-info { color: #5b9fd8; }
+    .notification { position: fixed; top: 20px; right: 20px; padding: 15px 20px; background: #1a1f2e; border-left: 4px solid #667eea; border-radius: 6px; max-width: 350px; animation: slideIn 0.3s ease-out; z-index: 1000; color: #e2e8f0; }
+    .notification.success { border-left-color: #48bb78; }
+    .notification.error { border-left-color: #f56565; }
+    @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1f2e; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 3px; }
+    .full-width { grid-column: 1 / -1; }
+    .compact-button { padding: 8px 12px; font-size: 0.8em; }
+    .calibration-mode { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 5000; cursor: crosshair; display: none; }
+    .calibration-mode.active { display: block; }
+    .crosshair { position: fixed; width: 30px; height: 30px; border: 3px solid #ff00ff; border-radius: 50%; pointer-events: none; display: none; z-index: 5001; }
+    .calibration-mode.active .crosshair { display: block; }
+    .calibration-info { position: fixed; top: 20px; left: 20px; background: rgba(0,0,0,0.95); color: #fff; padding: 20px; border-radius: 8px; border: 2px solid #ff00ff; z-index: 5002; font-family: monospace; min-width: 350px; }
+    .calib-value { color: #00ff00; font-size: 1.2em; margin: 10px 0; }
+    .calib-instruction { color: #ffff00; font-weight: bold; margin-bottom: 15px; font-size: 1.1em; }
+    .calib-coords { color: #00ffff; }
+    .zone-preview { position: fixed; border: 2px dashed #ffff00; pointer-events: none; z-index: 4999; display: none; background: rgba(255,255,0,0.1); }
+    .zone-preview.active { display: block; }
+    @media (max-width: 1024px) { .content { grid-template-columns: 1fr; } .logs-panel { grid-column: 1; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>⚔️ LOOT TYCOON SNIPER</h1>
+      <p>Auto-sniper ultra-rapide pour les items parfaits</p>
+    </div>
+
+    <div class="content">
+      <!-- CONTROLS -->
+      <div class="panel">
+        <h2>🎮 Commandes</h2>
+        <div class="status" id="status">
+          <div class="status-indicator">
+            <span id="statusText">🔴 Arrêté</span>
+          </div>
+        </div>
+        <div class="button-group">
+          <button class="btn-primary" onclick="initSniper()">Init</button>
+          <button class="btn-success" id="startBtn" onclick="startSniper()">Démarrer</button>
+          <button class="btn-danger" id="stopBtn" onclick="stopSniper()" disabled>Arrêter</button>
+        </div>
+        <h2 style="margin-top: 20px;">📊 Statistiques</h2>
+        <div class="stats-box">
+          <div class="stat-item">
+            <div class="stat-label">Rollés</div>
+            <div class="stat-value" id="rolledCount">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Snipés</div>
+            <div class="stat-value" id="snipedCount">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Ratio</div>
+            <div class="stat-value" id="ratioCount">0%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Temps</div>
+            <div class="stat-value" id="timeCount">00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRITERIA -->
+      <div class="panel">
+        <h2>🎯 Critères</h2>
+        <div class="criteria-input">
+          <select id="modSelect">
+            <option value="">Sélectionner un mod...</option>
+          </select>
+          <input type="number" id="modMin" placeholder="Min" step="0.1" min="0">
+          <button class="btn-success compact-button" onclick="addCriteria()">➕</button>
+        </div>
+        <div class="criteria-list" id="criteriaList">
+          <div style="padding: 10px; color: #a0aec0; text-align: center;">Aucun critère</div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="panel">
+        <h2>⚙️ Calibrage</h2>
+        <div style="margin-bottom: 15px; padding: 12px; background: #0f1419; border: 1px solid #667eea; border-radius: 6px;">
+          <div style="color: #a0aec0; font-size: 0.9em; margin-bottom: 10px; font-weight: 500;">🖱️ Mode Calibrage Interactif:</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn-success compact-button" onclick="startCalibrationKeep()">📍 Pointer Keep</button>
+            <button class="btn-success compact-button" onclick="startCalibrationRoll()">📍 Pointer Roll</button>
+            <button class="btn-primary compact-button" onclick="startCalibrationRegion()">📦 Région Stats</button>
+            <button class="btn-danger compact-button" onclick="cancelCalibration()" id="cancelCalibBtn" style="display: none;">✕ Annuler</button>
+          </div>
+        </div>
+        <div class="config-grid">
+          <div class="config-item"><label for="captureX">Capture X</label><input type="number" id="captureX" value="800"></div>
+          <div class="config-item"><label for="captureY">Capture Y</label><input type="number" id="captureY" value="300"></div>
+          <div class="config-item"><label for="captureWidth">Largeur</label><input type="number" id="captureWidth" value="600"></div>
+          <div class="config-item"><label for="captureHeight">Hauteur</label><input type="number" id="captureHeight" value="400"></div>
+          <div class="config-item"><label for="keepX">Keep X</label><input type="number" id="keepX" value="900"></div>
+          <div class="config-item"><label for="keepY">Keep Y</label><input type="number" id="keepY" value="500"></div>
+          <div class="config-item"><label for="rollX">Roll X</label><input type="number" id="rollX" value="1000"></div>
+          <div class="config-item"><label for="rollY">Roll Y</label><input type="number" id="rollY" value="500"></div>
+          <div class="config-item"><label for="rollDelay">Délai (ms)</label><input type="number" id="rollDelay" value="800" min="100"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+          <button class="btn-primary compact-button" onclick="loadConfig()">📂 Charger</button>
+          <button class="btn-success compact-button" onclick="saveConfig()">💾 Sauvegarder</button>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="panel full-width">
+        <h2>📝 Logs</h2>
+        <div class="log-box" id="logBox">
+          <div class="log-entry log-info">[INFO] Application lancée...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logBox = document.getElementById('logBox');
+    let isRunning = false;
+    let startTime = null;
+
+    function log(message, type = 'info') {
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      const timestamp = new Date().toLocaleTimeString();
+      entry.textContent = `[${timestamp}] ${message}`;
+      logBox.appendChild(entry);
+      logBox.scrollTop = logBox.scrollHeight;
+      while (logBox.children.length > 100) logBox.removeChild(logBox.firstChild);
+    }
+
+    function showNotif(message, type = 'info') {
+      const notif = document.createElement('div');
+      notif.className = `notification ${type}`;
+      notif.textContent = message;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 3000);
+    }
+
+    function updateStatus() {
+      const status = document.getElementById('status');
+      const text = document.getElementById('statusText');
+      if (isRunning) {
+        status.classList.add('running');
+        text.textContent = '🟢 En cours...';
+      } else {
+        status.classList.remove('running');
+        text.textContent = '🔴 Arrêté';
+      }
+    }
+
+    function updateButtons() {
+      document.getElementById('startBtn').disabled = isRunning;
+      document.getElementById('stopBtn').disabled = !isRunning;
+    }
+
+    async function initSniper() {
+      log('Initialisation...', 'info');
+      const result = await window.sniperAPI.initSniper();
+      if (result.success) {
+        log('✓ Sniper ready', 'success');
+        showNotif('Sniper prêt!', 'success');
+        await loadConfig();
+      } else {
+        log('✗ ' + result.error, 'error');
+        showNotif('Erreur: ' + result.error, 'error');
+      }
+    }
+
+    async function startSniper() {
+      if (document.getElementById('criteriaList').children.length === 1) {
+        showNotif('Ajoute au moins 1 critère!', 'error');
+        return;
+      }
+      log('Démarrage...', 'info');
+      const result = await window.sniperAPI.startSniper();
+      if (result.success) {
+        log('✓ Sniper lancé!', 'success');
+        isRunning = true;
+        startTime = Date.now();
+        updateStatus();
+        updateButtons();
+      } else {
+        log('✗ ' + result.error, 'error');
+      }
+    }
+
+    async function stopSniper() {
+      log('Arrêt...', 'info');
+      const result = await window.sniperAPI.stopSniper();
+      if (result.success) {
+        log('✓ Sniper arrêté', 'success');
+        isRunning = false;
+        updateStatus();
+        updateButtons();
+      }
+    }
+
+    async function updateStats() {
+      const result = await window.sniperAPI.getStats();
+      if (result.success) {
+        const { rolled, sniped } = result.stats;
+        const ratio = rolled > 0 ? Math.round((sniped / rolled) * 100) : 0;
+        document.getElementById('rolledCount').textContent = rolled;
+        document.getElementById('snipedCount').textContent = sniped;
+        document.getElementById('ratioCount').textContent = ratio + '%';
+        if (startTime) {
+          const elapsed = Math.floor((Date.now() - startTime) / 1000);
+          const mins = Math.floor(elapsed / 60);
+          const secs = elapsed % 60;
+          document.getElementById('timeCount').textContent = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+      }
+    }
+
+    async function loadConfig() {
+      const result = await window.sniperAPI.loadConfig();
+      if (result.success) {
+        const cfg = result.config;
+        document.getElementById('captureX').value = cfg.captureRegion.x;
+        document.getElementById('captureY').value = cfg.captureRegion.y;
+        document.getElementById('captureWidth').value = cfg.captureRegion.width;
+        document.getElementById('captureHeight').value = cfg.captureRegion.height;
+        document.getElementById('keepX').value = cfg.buttons.keep.x;
+        document.getElementById('keepY').value = cfg.buttons.keep.y;
+        document.getElementById('rollX').value = cfg.buttons.roll.x;
+        document.getElementById('rollY').value = cfg.buttons.roll.y;
+        document.getElementById('rollDelay').value = cfg.rollDelay || 800;
+        log('✓ Config loaded', 'success');
+        updateCriteriaList();
+        loadModList(cfg.availableMods);
+      } else {
+        log('✗ ' + result.error, 'error');
+      }
+    }
+
+    async function saveConfig() {
+      const config = {
+        rollDelay: parseInt(document.getElementById('rollDelay').value),
+        captureRegion: {
+          x: parseInt(document.getElementById('captureX').value),
+          y: parseInt(document.getElementById('captureY').value),
+          width: parseInt(document.getElementById('captureWidth').value),
+          height: parseInt(document.getElementById('captureHeight').value)
+        },
+        buttons: {
+          keep: { x: parseInt(document.getElementById('keepX').value), y: parseInt(document.getElementById('keepY').value) },
+          roll: { x: parseInt(document.getElementById('rollX').value), y: parseInt(document.getElementById('rollY').value) }
+        }
+      };
+      const result = await window.sniperAPI.saveConfig(config);
+      if (result.success) {
+        log('✓ Saved', 'success');
+        showNotif('Config sauvegardée!', 'success');
+      } else {
+        log('✗ ' + result.error, 'error');
+      }
+    }
+
+    function loadModList(mods) {
+      const select = document.getElementById('modSelect');
+      mods.forEach(mod => {
+        const option = document.createElement('option');
+        option.value = mod;
+        option.textContent = mod;
+        select.appendChild(option);
+      });
+    }
+
+    async function addCriteria() {
+      const modName = document.getElementById('modSelect').value;
+      const modValue = parseFloat(document.getElementById('modMin').value);
+      if (!modName || isNaN(modValue)) {
+        showNotif('Remplis tous les champs!', 'error');
+        return;
+      }
+      const result = await window.sniperAPI.addCriteria({ mod: modName, min: modValue });
+      if (result.success) {
+        log(`✓ ${modName} >= ${modValue}`, 'success');
+        document.getElementById('modSelect').value = '';
+        document.getElementById('modMin').value = '';
+        updateCriteriaList();
+      }
+    }
+
+    async function removeCriteria(index) {
+      const result = await window.sniperAPI.removeCriteria(index);
+      if (result.success) {
+        log('✓ Criterium removed', 'success');
+        updateCriteriaList();
+      }
+    }
+
+    async function updateCriteriaList() {
+      const result = await window.sniperAPI.loadConfig();
+      if (result.success && result.config.criteria) {
+        const list = document.getElementById('criteriaList');
+        const criteria = result.config.criteria;
+        if (criteria.length === 0) {
+          list.innerHTML = '<div style="padding: 10px; color: #a0aec0; text-align: center;">Aucun critère</div>';
+          return;
+        }
+        list.innerHTML = criteria.map((crit, idx) => `
+          <div class="criteria-item">
+            <div><strong style="color: #5b9fd8;">${crit.mod}</strong> <span style="color: #a0aec0;">≥ ${crit.min}</span></div>
+            <button class="btn-danger compact-button" onclick="removeCriteria(${idx})">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      log('✓ App ready', 'success');
+      updateCriteriaList();
+      updateStatus();
+      updateButtons();
+    });
+
+    setInterval(updateStats, 1000);
+  </script>
+
+  <!-- CALIBRATION OVERLAY -->
+  <div class="calibration-mode" id="calibrationMode">
+    <div class="zone-preview" id="zonePreview"></div>
+    <div class="crosshair" id="crosshair"></div>
+    <div class="calibration-info" id="calibrationInfo">
+      <div class="calib-instruction" id="calibInstr">Pointe le bouton Keep...</div>
+      <div class="calib-coords">Coordonnées: <span class="calib-value" id="calibCoords">X: 0, Y: 0</span></div>
+      <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #666;">
+        <div style="color: #aaa; font-size: 0.9em;">🖱️ Clique pour sélectionner</div>
+        <div style="color: #aaa; font-size: 0.9em;">🔴 ESC pour annuler</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+<script>
+  // ==================== CALIBRATION MODE ====================
+  let calibrationState = null;
+  let calibrationStartX = null;
+  let calibrationStartY = null;
+
+  async function startCalibrationKeep() {
+    await startCalibration('keep', '📍 Clique sur le bouton KEEP');
+  }
+
+  async function startCalibrationRoll() {
+    await startCalibration('roll', '📍 Clique sur le bouton ROLL');
+  }
+
+  async function startCalibrationRegion() {
+    await startCalibration('region', '📍 Clique sur le coin HAUT-GAUCHE de la zone des stats');
+  }
+
+  async function startCalibration(mode, instruction) {
+    const calibMode = document.getElementById('calibrationMode');
+    calibrationState = mode;
+    calibrationStartX = null;
+    calibrationStartY = null;
+
+    document.getElementById('calibInstr').textContent = instruction;
+    document.getElementById('cancelCalibBtn').style.display = 'block';
+    calibMode.classList.add('active');
+
+    log(`🎯 Mode calibrage: ${mode}`, 'info');
+  }
+
+  function cancelCalibration() {
+    const calibMode = document.getElementById('calibrationMode');
+    calibMode.classList.remove('active');
+    calibrationState = null;
+    document.getElementById('cancelCalibBtn').style.display = 'none';
+    log('✕ Calibrage annulé', 'info');
+  }
+
+  // Tracker la souris en mode calibrage
+  document.addEventListener('mousemove', (e) => {
+    if (!calibrationState) return;
+
+    const crosshair = document.getElementById('crosshair');
+    const coordsSpan = document.getElementById('calibCoords');
+
+    crosshair.style.left = (e.clientX - 15) + 'px';
+    crosshair.style.top = (e.clientY - 15) + 'px';
+    coordsSpan.textContent = `X: ${e.clientX}, Y: ${e.clientY}`;
+
+    // Si mode région, montrer la préview
+    if (calibrationState === 'region' && calibrationStartX !== null) {
+      const zonePreview = document.getElementById('zonePreview');
+      zonePreview.classList.add('active');
+      zonePreview.style.left = calibrationStartX + 'px';
+      zonePreview.style.top = calibrationStartY + 'px';
+      zonePreview.style.width = (e.clientX - calibrationStartX) + 'px';
+      zonePreview.style.height = (e.clientY - calibrationStartY) + 'px';
+    }
+  });
+
+  // Gérer les clics de calibrage
+  document.addEventListener('click', (e) => {
+    if (!calibrationState) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const x = e.clientX;
+    const y = e.clientY;
+
+    if (calibrationState === 'region') {
+      if (calibrationStartX === null) {
+        // Première clic
+        calibrationStartX = x;
+        calibrationStartY = y;
+        document.getElementById('calibInstr').textContent = '📍 Clique sur le coin BAS-DROIT de la zone des stats';
+        log(`Coin haut-gauche: (${x}, ${y})`, 'info');
+      } else {
+        // Deuxième clic
+        const width = Math.abs(x - calibrationStartX);
+        const height = Math.abs(y - calibrationStartY);
+        
+        document.getElementById('captureX').value = calibrationStartX;
+        document.getElementById('captureY').value = calibrationStartY;
+        document.getElementById('captureWidth').value = width;
+        document.getElementById('captureHeight').value = height;
+
+        log(`✓ Région: X=${calibrationStartX}, Y=${calibrationStartY}, W=${width}, H=${height}`, 'success');
+        showNotif('Région calibrée! N\'oublie pas de sauvegarder.', 'success');
+        
+        cancelCalibration();
+      }
+    } else if (calibrationState === 'keep') {
+      document.getElementById('keepX').value = x;
+      document.getElementById('keepY').value = y;
+      log(`✓ Keep: X=${x}, Y=${y}`, 'success');
+      showNotif('Bouton Keep calibré! N\'oublie pas de sauvegarder.', 'success');
+      cancelCalibration();
+    } else if (calibrationState === 'roll') {
+      document.getElementById('rollX').value = x;
+      document.getElementById('rollY').value = y;
+      log(`✓ Roll: X=${x}, Y=${y}`, 'success');
+      showNotif('Bouton Roll calibré! N\'oublie pas de sauvegarder.', 'success');
+      cancelCalibration();
+    }
+  });
+
+  // ESC pour annuler
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && calibrationState) {
+      cancelCalibration();
+    }
+  });
+</script>
+

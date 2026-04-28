@@ -1,0 +1,54 @@
+{
+  "game": {
+    "name": "Loot Tycoon",
+    "window": "Loot Tycoon"
+  },
+  "captureRegion": {
+    "x": 800,
+    "y": 300,
+    "width": 600,
+    "height": 400,
+    "description": "Région de l'écran où les stats des items s'affichent. À ajuster selon ta configuration."
+  },
+  "buttons": {
+    "keep": {
+      "x": 900,
+      "y": 500,
+      "description": "Position du bouton 'Keep' (garder l'item)"
+    },
+    "roll": {
+      "x": 1000,
+      "y": 500,
+      "description": "Position du bouton 'Roll' (relancer les dés)"
+    }
+  },
+  "criteria": [
+    {
+      "mod": "Critical Hit rate",
+      "min": 15,
+      "description": "Chercher Critical Hit rate >= 15%"
+    },
+    {
+      "mod": "Critical Hit Damage",
+      "min": 150,
+      "description": "Chercher Critical Hit Damage >= 150%"
+    }
+  ],
+  "rollDelay": 800,
+  "availableMods": [
+    "Health Increased",
+    "Magic Resistance",
+    "Physical Resistance",
+    "Thorns Damage",
+    "Damage Increased",
+    "Critical Hit Damage",
+    "Bonus Damage",
+    "Maximum Health",
+    "Life Steal",
+    "Critical Hit rate",
+    "Extra Item Rarity",
+    "Extra Item Value",
+    "Gold Drop Quantity"
+  ],
+  "notes": "IMPORTANT: Ajuste les coordonnées (x, y) selon ta résolution d'écran et la position de la fenêtre du jeu. Utilise node calibrate.js pour calibrer automatiquement."
+}
