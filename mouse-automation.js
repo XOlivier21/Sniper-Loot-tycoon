@@ -1,37 +1,47 @@
-// On remplace le module manquant par un objet factice pour éviter le crash
-const robot = {
-    moveMouse: (x, y) => { console.log(`Simul: Bouge vers ${x}, ${y}`); },
-    mouseClick: () => { console.log("Simul: Clic"); },
-    getMousePos: () => ({ x: 0, y: 0 }),
-    setMouseDelay: () => {}
-};
+const robot = require('robotjs');
 
 class MouseAutomation {
   constructor() {
-    this.clickDelay = 200; // délai entre les clics (ms)
+    this.clickDelay = 50; // Délai drastiquement réduit pour enchaîner les actions plus vite
   }
 
   // Effectuer un clic de souris
   async click(x, y, button = 'left') {
     return new Promise((resolve) => {
-      robot.moveMouse(x, y);
+      const safeX = Math.round(Number(x)) || 0;
+      const safeY = Math.round(Number(y)) || 0;
+      robot.moveMouse(safeX, safeY);
+      // Petite pause pour laisser le jeu enregistrer le mouvement
       setTimeout(() => {
-        robot.mouseClick(button);
-        setTimeout(resolve, this.clickDelay);
-      }, 100);
+        // Maintient le clic enfoncé (Crucial pour que le jeu le détecte)
+        robot.mouseToggle("down", button);
+        setTimeout(() => {
+          // Relâche le clic après 40ms
+          robot.mouseToggle("up", button);
+          setTimeout(resolve, this.clickDelay);
+        }, 40);
+      }, 50);
     });
   }
 
   // Effectuer un double-clic
   async doubleClick(x, y) {
     return new Promise((resolve) => {
-      robot.moveMouse(x, y);
+      const safeX = Math.round(Number(x)) || 0;
+      const safeY = Math.round(Number(y)) || 0;
+      robot.moveMouse(safeX, safeY);
       setTimeout(() => {
-        robot.mouseClick();
+        robot.mouseToggle("down");
         setTimeout(() => {
-          robot.mouseClick();
-          setTimeout(resolve, this.clickDelay);
-        }, 50);
+          robot.mouseToggle("up");
+          setTimeout(() => {
+            robot.mouseToggle("down");
+            setTimeout(() => {
+              robot.mouseToggle("up");
+              setTimeout(resolve, this.clickDelay);
+            }, 40);
+          }, 50);
+        }, 40);
       }, 100);
     });
   }

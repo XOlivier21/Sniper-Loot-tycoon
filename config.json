@@ -1,40 +1,21 @@
 {
-  "game": {
-    "name": "Loot Tycoon",
-    "window": "Loot Tycoon"
-  },
+  "rollDelay": 1,
   "captureRegion": {
-    "x": 800,
-    "y": 300,
-    "width": 600,
-    "height": 400,
-    "description": "Région de l'écran où les stats des items s'affichent. À ajuster selon ta configuration."
+    "x": 586,
+    "y": 428,
+    "width": 248,
+    "height": 98
   },
   "buttons": {
     "keep": {
-      "x": 900,
-      "y": 500,
-      "description": "Position du bouton 'Keep' (garder l'item)"
+      "x": -999,
+      "y": -999
     },
     "roll": {
-      "x": 1000,
-      "y": 500,
-      "description": "Position du bouton 'Roll' (relancer les dés)"
+      "x": 1179,
+      "y": 420
     }
   },
-  "criteria": [
-    {
-      "mod": "Critical Hit rate",
-      "min": 15,
-      "description": "Chercher Critical Hit rate >= 15%"
-    },
-    {
-      "mod": "Critical Hit Damage",
-      "min": 150,
-      "description": "Chercher Critical Hit Damage >= 150%"
-    }
-  ],
-  "rollDelay": 800,
   "availableMods": [
     "Health Increased",
     "Magic Resistance",
@@ -50,5 +31,19 @@
     "Extra Item Value",
     "Gold Drop Quantity"
   ],
-  "notes": "IMPORTANT: Ajuste les coordonnées (x, y) selon ta résolution d'écran et la position de la fenêtre du jeu. Utilise node calibrate.js pour calibrer automatiquement."
+  "criteria": [
+    {
+      "mod": "Maximum Health",
+      "min": 800
+    },
+    {
+      "mod": "Damage Increased",
+      "min": 100
+    },
+    {
+      "mod": "Health Increased",
+      "min": 100
+    }
+  ],
+  "matchMode": "OR"
 }

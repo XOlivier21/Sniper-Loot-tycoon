@@ -5,94 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Loot Tycoon Sniper</title>
   <style>
+    :root {
+      --bg: #0a0a0a;
+      --card: #141414;
+      --border: #755f3f; /* Muted Gold/Bronze */
+      --border-dark: #3a2e1d;
+      --text: #d4c5a9; /* Parchment */
+      --text-muted: #857866;
+      --accent: #a33030; /* PoE red */
+      --danger: #a33030;
+      --success: #537d36;
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 10px; min-height: 100vh; }
-    .app { max-width: 1000px; margin: 0 auto; background: #0f1419; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; height: 95vh; }
-    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; text-align: center; border-bottom: 2px solid #667eea; }
-    .header h1 { font-size: 2.2em; margin-bottom: 5px; font-weight: 800; }
-    .content { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; overflow-y: auto; flex: 1; }
-    .panel { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 8px; padding: 15px; display: flex; flex-direction: column; }
-    .panel h2 { color: #5b9fd8; font-size: 1.15em; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #667eea; }
-    .status { background: #1a1f2e; border-radius: 6px; padding: 12px; border-left: 4px solid #cbd5e0; margin-bottom: 12px; }
-    .status.running { border-left-color: #48bb78; background: rgba(72,187,120,0.1); }
-    .status-indicator { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #e2e8f0; }
-    .button-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    button { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9em; transition: all 0.3s; }
-    .btn-primary { background: #667eea; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #5568d3; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
-    .btn-success { background: #48bb78; color: white; }
-    .btn-success:hover:not(:disabled) { background: #38a169; }
-    .btn-danger { background: #f56565; color: white; }
-    .btn-danger:hover:not(:disabled) { background: #e53e3e; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .stats-box { background: #0f1419; border: 1px solid #2d3748; border-radius: 6px; padding: 12px; display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 10px; }
-    .stat-item { background: #1a1f2e; padding: 12px; border-radius: 6px; border-left: 3px solid #667eea; text-align: center; }
-    .stat-label { color: #a0aec0; font-size: 0.85em; margin-bottom: 5px; }
-    .stat-value { color: #5b9fd8; font-size: 2em; font-weight: bold; }
-    .criteria-input { display: grid; grid-template-columns: 1fr 0.8fr auto; gap: 8px; margin-bottom: 10px; }
-    select, input { background: #2d3748; color: #e2e8f0; border: 1px solid #4a5568; padding: 8px 12px; border-radius: 6px; font-size: 0.9em; }
-    select:focus, input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 8px rgba(102,126,234,0.3); }
-    .criteria-list { background: #0f1419; border-radius: 6px; max-height: 200px; overflow-y: auto; border: 1px solid #2d3748; margin-top: 8px; }
-    .criteria-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #2d3748; }
+    body { 
+      font-family: "Fontin", "Palatino Linotype", "Book Antiqua", Palatino, serif; 
+      background: var(--bg); color: var(--text); padding: 10px; min-height: 100vh;
+      display: flex; justify-content: center; user-select: text;
+      background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+    }
+    button, select { user-select: none; }
+    .app { max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .header { text-align: center; padding: 15px 0; border-bottom: 2px solid var(--border); background: linear-gradient(to bottom, #111, #000); }
+    .header h1 { font-size: 1.6em; font-weight: normal; color: var(--border); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 2px; }
+    .header p { font-size: 0.85em; color: var(--text-muted); font-style: italic; }
+    
+    .panel { background: var(--card); border: 1px solid var(--border-dark); padding: 12px; display: flex; flex-direction: column; position: relative; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
+    .panel::before, .panel::after { content: ''; position: absolute; width: 6px; height: 6px; border: 1px solid var(--border); pointer-events: none; }
+    .panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+    .panel::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+    
+    .panel h2 { font-size: 1em; margin-bottom: 12px; font-weight: normal; color: var(--border); display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-dark); padding-bottom: 4px; }
+    
+    .status { background: #000; padding: 8px; margin-bottom: 12px; text-align: center; border: 1px solid var(--border-dark); }
+    .status-indicator { font-weight: normal; font-size: 0.9em; letter-spacing: 1px; text-transform: uppercase; }
+    .status.running { color: var(--success); border-color: var(--success); box-shadow: inset 0 0 10px rgba(83, 125, 54, 0.2); }
+    
+    .button-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    button { padding: 8px; border: 1px solid var(--border-dark); border-radius: 0; cursor: pointer; font-size: 0.8em; transition: 0.2s; background: linear-gradient(to bottom, #222, #111); color: var(--text); font-family: inherit; text-transform: uppercase; letter-spacing: 1px; }
+    button:hover:not(:disabled) { border-color: var(--border); background: linear-gradient(to bottom, #333, #1a1a1a); color: #fff; }
+    .btn-success { color: var(--success); }
+    .btn-success:hover:not(:disabled) { border-color: var(--success); color: #fff; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { border-color: var(--danger); color: #fff; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    
+    .stats-box { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-item { background: #000; padding: 10px; border: 1px solid var(--border-dark); text-align: center; }
+    .stat-label { color: var(--text-muted); font-size: 0.7em; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-value { font-size: 1.3em; color: var(--text); }
+    
+    .criteria-input { display: grid; grid-template-columns: 1fr 70px auto; gap: 6px; margin-bottom: 10px; }
+    select, input { background: #000; color: var(--text); border: 1px solid var(--border-dark); padding: 8px; border-radius: 0; font-size: 0.85em; font-family: inherit; }
+    select:focus, input:focus { outline: none; border-color: var(--border); }
+    
+    .criteria-list { background: #000; max-height: 150px; overflow-y: auto; border: 1px solid var(--border-dark); }
+    .criteria-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border-dark); font-size: 0.85em; }
+    
     .config-item { display: flex; flex-direction: column; }
-    .config-item label { color: #a0aec0; font-size: 0.8em; margin-bottom: 4px; }
-    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .log-box { background: #0f1419; border: 1px solid #2d3748; border-radius: 6px; padding: 10px; max-height: 150px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.8em; line-height: 1.4; }
+    .config-item label { color: var(--text-muted); font-size: 0.7em; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 1px; }
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    
+    .log-box { background: #000; border: 1px solid var(--border-dark); padding: 8px; height: 120px; overflow-y: auto; font-family: monospace; font-size: 0.75em; color: var(--text-muted); }
     .log-entry { padding: 2px 0; }
-    .log-success { color: #48bb78; }
-    .log-error { color: #f56565; }
-    .log-info { color: #5b9fd8; }
-    .notification { position: fixed; top: 20px; right: 20px; padding: 15px 20px; background: #1a1f2e; border-left: 4px solid #667eea; border-radius: 6px; max-width: 350px; animation: slideIn 0.3s ease-out; z-index: 1000; color: #e2e8f0; }
-    .notification.success { border-left-color: #48bb78; }
-    .notification.error { border-left-color: #f56565; }
-    @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #1a1f2e; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 3px; }
+    .log-success { color: var(--success); }
+    .log-error { color: var(--danger); }
+    .log-info { color: #a19582; }
+    
     .full-width { grid-column: 1 / -1; }
-    .compact-button { padding: 8px 12px; font-size: 0.8em; }
-    .calibration-mode { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 5000; cursor: crosshair; display: none; }
-    .calibration-mode.active { display: block; }
-    .crosshair { position: fixed; width: 30px; height: 30px; border: 3px solid #ff00ff; border-radius: 50%; pointer-events: none; display: none; z-index: 5001; }
-    .calibration-mode.active .crosshair { display: block; }
-    .calibration-info { position: fixed; top: 20px; left: 20px; background: rgba(0,0,0,0.95); color: #fff; padding: 20px; border-radius: 8px; border: 2px solid #ff00ff; z-index: 5002; font-family: monospace; min-width: 350px; }
-    .calib-value { color: #00ff00; font-size: 1.2em; margin: 10px 0; }
-    .calib-instruction { color: #ffff00; font-weight: bold; margin-bottom: 15px; font-size: 1.1em; }
-    .calib-coords { color: #00ffff; }
-    .zone-preview { position: fixed; border: 2px dashed #ffff00; pointer-events: none; z-index: 4999; display: none; background: rgba(255,255,0,0.1); }
-    .zone-preview.active { display: block; }
-    @media (max-width: 1024px) { .content { grid-template-columns: 1fr; } .logs-panel { grid-column: 1; } }
+
+    /* Modal for Loot Alert */
+    .loot-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1000; }
+    .loot-modal.active { opacity: 1; pointer-events: all; }
+    .loot-modal-content { background: var(--bg); border: 2px solid var(--border); padding: 30px 40px; text-align: center; box-shadow: 0 0 40px rgba(117, 95, 63, 0.4); background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); }
+    .loot-modal h1 { color: var(--border); font-size: 1.8em; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
-      <h1>⚔️ LOOT TYCOON SNIPER</h1>
-      <p>Auto-sniper ultra-rapide pour les items parfaits</p>
+      <h1>Loot Tycoon Sniper</h1>
+      <p>Auto-sniper v2.0</p>
     </div>
 
-    <div class="content">
-      <!-- CONTROLS -->
       <div class="panel">
-        <h2>🎮 Commandes</h2>
+        <h2>Controls</h2>
         <div class="status" id="status">
           <div class="status-indicator">
-            <span id="statusText">🔴 Arrêté</span>
+            <span id="statusText">Stopped</span>
           </div>
         </div>
         <div class="button-group">
-          <button class="btn-primary" onclick="initSniper()">Init</button>
-          <button class="btn-success" id="startBtn" onclick="startSniper()">Démarrer</button>
-          <button class="btn-danger" id="stopBtn" onclick="stopSniper()" disabled>Arrêter</button>
+          <button class="btn-success" id="startBtn" onclick="startSniper()" title="Ctrl+1">Start (Ctrl+1)</button>
+          <button class="btn-danger" id="stopBtn" onclick="stopSniper()" disabled title="Ctrl+2">Stop (Ctrl+2)</button>
         </div>
-        <h2 style="margin-top: 20px;">📊 Statistiques</h2>
         <div class="stats-box">
           <div class="stat-item">
-            <div class="stat-label">Rollés</div>
+            <div class="stat-label">Rolled</div>
             <div class="stat-value" id="rolledCount">0</div>
           </div>
           <div class="stat-item">
-            <div class="stat-label">Snipés</div>
+            <div class="stat-label">Sniped</div>
             <div class="stat-value" id="snipedCount">0</div>
           </div>
           <div class="stat-item">
@@ -100,70 +112,116 @@
             <div class="stat-value" id="ratioCount">0%</div>
           </div>
           <div class="stat-item">
-            <div class="stat-label">Temps</div>
+            <div class="stat-label">Time</div>
             <div class="stat-value" id="timeCount">00:00</div>
           </div>
         </div>
       </div>
 
-      <!-- CRITERIA -->
       <div class="panel">
-        <h2>🎯 Critères</h2>
+        <h2>
+          Mods
+          <select id="matchMode" onchange="saveConfig()" style="padding: 2px 4px; font-size: 0.7em; background: #111; color: var(--text-muted); border: 1px solid var(--border-dark);">
+            <option value="AND">Mode: AND (Combo)</option>
+            <option value="OR">Mode: OR (Any)</option>
+          </select>
+        </h2>
         <div class="criteria-input">
           <select id="modSelect">
-            <option value="">Sélectionner un mod...</option>
+            <option value="">Select...</option>
           </select>
           <input type="number" id="modMin" placeholder="Min" step="0.1" min="0">
-          <button class="btn-success compact-button" onclick="addCriteria()">➕</button>
+          <button class="btn-success" onclick="addCriteria()">+</button>
         </div>
         <div class="criteria-list" id="criteriaList">
-          <div style="padding: 10px; color: #a0aec0; text-align: center;">Aucun critère</div>
+          <div style="padding: 10px; color: var(--text-muted); text-align: center; font-size: 0.85em;">No active mods</div>
         </div>
       </div>
 
-      <!-- CONFIG -->
       <div class="panel">
-        <h2>⚙️ Calibrage</h2>
-        <div style="margin-bottom: 15px; padding: 12px; background: #0f1419; border: 1px solid #667eea; border-radius: 6px;">
-          <div style="color: #a0aec0; font-size: 0.9em; margin-bottom: 10px; font-weight: 500;">🖱️ Mode Calibrage Interactif:</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <button class="btn-success compact-button" onclick="startCalibrationKeep()">📍 Pointer Keep</button>
-            <button class="btn-success compact-button" onclick="startCalibrationRoll()">📍 Pointer Roll</button>
-            <button class="btn-primary compact-button" onclick="startCalibrationRegion()">📦 Région Stats</button>
-            <button class="btn-danger compact-button" onclick="cancelCalibration()" id="cancelCalibBtn" style="display: none;">✕ Annuler</button>
+        <h2>Calibration</h2>
+        <div style="margin-bottom: 15px; padding: 10px; background: #000; border: 1px solid var(--border-dark);">
+          <div style="color: var(--text-muted); font-size: 0.75em; margin-bottom: 8px;">Capture tool (Click = Point, Drag = Region)</div>
+          <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+            <button class="btn-primary" onclick="startCalibrationRoll()">📍 Capture Roll Button</button>
+            <button class="btn-primary" onclick="startCalibrationRegion()">📦 Capture Stats Region</button>
           </div>
         </div>
         <div class="config-grid">
           <div class="config-item"><label for="captureX">Capture X</label><input type="number" id="captureX" value="800"></div>
           <div class="config-item"><label for="captureY">Capture Y</label><input type="number" id="captureY" value="300"></div>
-          <div class="config-item"><label for="captureWidth">Largeur</label><input type="number" id="captureWidth" value="600"></div>
-          <div class="config-item"><label for="captureHeight">Hauteur</label><input type="number" id="captureHeight" value="400"></div>
-          <div class="config-item"><label for="keepX">Keep X</label><input type="number" id="keepX" value="900"></div>
-          <div class="config-item"><label for="keepY">Keep Y</label><input type="number" id="keepY" value="500"></div>
+          <div class="config-item"><label for="captureWidth">Width</label><input type="number" id="captureWidth" value="600"></div>
+          <div class="config-item"><label for="captureHeight">Height</label><input type="number" id="captureHeight" value="400"></div>
           <div class="config-item"><label for="rollX">Roll X</label><input type="number" id="rollX" value="1000"></div>
           <div class="config-item"><label for="rollY">Roll Y</label><input type="number" id="rollY" value="500"></div>
-          <div class="config-item"><label for="rollDelay">Délai (ms)</label><input type="number" id="rollDelay" value="800" min="100"></div>
+          <div class="config-item"><label for="rollDelay">Delay (ms)</label><input type="number" id="rollDelay" value="400" min="100"></div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
-          <button class="btn-primary compact-button" onclick="loadConfig()">📂 Charger</button>
-          <button class="btn-success compact-button" onclick="saveConfig()">💾 Sauvegarder</button>
+          <button class="btn-primary" onclick="loadConfig()">Reload</button>
+          <button class="btn-success" onclick="saveConfig()">Save</button>
         </div>
       </div>
 
-      <!-- LOGS -->
-      <div class="panel full-width">
-        <h2>📝 Logs</h2>
+      <div class="panel">
+        <h2>Logs</h2>
         <div class="log-box" id="logBox">
-          <div class="log-entry log-info">[INFO] Application lancée...</div>
+          <div class="log-entry log-info">> Ready.</div>
         </div>
       </div>
-    </div>
+  </div>
+
+  <!-- Modal for Loot Drop -->
+  <div id="lootModal" class="loot-modal">
+      <div class="loot-modal-content">
+          <h1>Target Found!</h1>
+          <p style="color: var(--text); font-size: 1em;">The macro has been stopped.</p>
+      </div>
   </div>
 
   <script>
     const logBox = document.getElementById('logBox');
     let isRunning = false;
     let startTime = null;
+    let lastSnipedCount = 0;
+
+    // Generate an epic notification sound natively
+    function playLootSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(880, audioCtx.currentTime); // High pitch A5
+        gain1.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain1.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.05);
+        gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
+        osc1.start(audioCtx.currentTime);
+        osc1.stop(audioCtx.currentTime + 1.5);
+
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(1108.73, audioCtx.currentTime); // C#6 for harmony
+        gain2.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain2.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.05);
+        gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
+        osc2.start(audioCtx.currentTime);
+        osc2.stop(audioCtx.currentTime + 1.5);
+      } catch(e) {
+        console.error("Audio play failed", e);
+      }
+    }
+
+    function showItemFound() {
+      const modal = document.getElementById('lootModal');
+      modal.classList.add('active');
+      setTimeout(() => modal.classList.remove('active'), 5000);
+    }
 
     function log(message, type = 'info') {
       const entry = document.createElement('div');
@@ -175,23 +233,15 @@
       while (logBox.children.length > 100) logBox.removeChild(logBox.firstChild);
     }
 
-    function showNotif(message, type = 'info') {
-      const notif = document.createElement('div');
-      notif.className = `notification ${type}`;
-      notif.textContent = message;
-      document.body.appendChild(notif);
-      setTimeout(() => notif.remove(), 3000);
-    }
-
     function updateStatus() {
       const status = document.getElementById('status');
       const text = document.getElementById('statusText');
       if (isRunning) {
         status.classList.add('running');
-        text.textContent = '🟢 En cours...';
+        text.textContent = '● Running (Ctrl+2 to STOP)';
       } else {
         status.classList.remove('running');
-        text.textContent = '🔴 Arrêté';
+        text.textContent = 'Stopped';
       }
     }
 
@@ -200,52 +250,54 @@
       document.getElementById('stopBtn').disabled = !isRunning;
     }
 
-    async function initSniper() {
-      log('Initialisation...', 'info');
-      const result = await window.sniperAPI.initSniper();
-      if (result.success) {
-        log('✓ Sniper ready', 'success');
-        showNotif('Sniper prêt!', 'success');
-        await loadConfig();
-      } else {
-        log('✗ ' + result.error, 'error');
-        showNotif('Erreur: ' + result.error, 'error');
-      }
-    }
-
     async function startSniper() {
-      if (document.getElementById('criteriaList').children.length === 1) {
-        showNotif('Ajoute au moins 1 critère!', 'error');
+      if (document.getElementById('criteriaList').children.length === 1 && document.getElementById('criteriaList').innerText.includes('No active mods')) {
+        log('⚠ Add at least 1 mod!', 'error');
         return;
       }
-      log('Démarrage...', 'info');
+      log('Starting...', 'info');
       const result = await window.sniperAPI.startSniper();
       if (result.success) {
-        log('✓ Sniper lancé!', 'success');
-        isRunning = true;
-        startTime = Date.now();
-        updateStatus();
-        updateButtons();
+        log('✓ Sniper started!', 'success');
       } else {
-        log('✗ ' + result.error, 'error');
+        log('✗ Error: ' + result.error, 'error');
       }
     }
 
     async function stopSniper() {
-      log('Arrêt...', 'info');
+      log('Stopping...', 'info');
       const result = await window.sniperAPI.stopSniper();
       if (result.success) {
-        log('✓ Sniper arrêté', 'success');
-        isRunning = false;
-        updateStatus();
-        updateButtons();
+        log('✓ Sniper stopped', 'success');
       }
     }
 
     async function updateStats() {
       const result = await window.sniperAPI.getStats();
       if (result.success) {
+        // Update running state globally (allows UI to react to Ctrl+1 / Ctrl+2 shortcuts)
+        if (result.isRunning !== isRunning) {
+          isRunning = result.isRunning;
+          if (isRunning) startTime = Date.now();
+          updateStatus();
+          updateButtons();
+        }
+
         const { rolled, sniped } = result.stats;
+        
+        // CHECK IF A TARGET MOD WAS FOUND
+        if (sniped > lastSnipedCount) {
+          playLootSound();
+          showItemFound();
+          if (isRunning) {
+            stopSniper(); // STOP THE MACRO AUTOMATICALLY
+            log('🎯 TARGET MOD FOUND! Macro stopped.', 'success');
+          }
+          lastSnipedCount = sniped;
+        } else if (sniped < lastSnipedCount) {
+          lastSnipedCount = sniped; // Reset in case backend resets stats
+        }
+
         const ratio = rolled > 0 ? Math.round((sniped / rolled) * 100) : 0;
         document.getElementById('rolledCount').textContent = rolled;
         document.getElementById('snipedCount').textContent = sniped;
@@ -268,22 +320,22 @@
         document.getElementById('captureY').value = cfg.captureRegion.y;
         document.getElementById('captureWidth').value = cfg.captureRegion.width;
         document.getElementById('captureHeight').value = cfg.captureRegion.height;
-        document.getElementById('keepX').value = cfg.buttons.keep.x;
-        document.getElementById('keepY').value = cfg.buttons.keep.y;
         document.getElementById('rollX').value = cfg.buttons.roll.x;
         document.getElementById('rollY').value = cfg.buttons.roll.y;
-        document.getElementById('rollDelay').value = cfg.rollDelay || 800;
+        document.getElementById('rollDelay').value = cfg.rollDelay || 400;
+        document.getElementById('matchMode').value = cfg.matchMode || 'AND';
         log('✓ Config loaded', 'success');
         updateCriteriaList();
         loadModList(cfg.availableMods);
       } else {
-        log('✗ ' + result.error, 'error');
+        log('✗ Error: ' + result.error, 'error');
       }
     }
 
     async function saveConfig() {
       const config = {
         rollDelay: parseInt(document.getElementById('rollDelay').value),
+        matchMode: document.getElementById('matchMode').value,
         captureRegion: {
           x: parseInt(document.getElementById('captureX').value),
           y: parseInt(document.getElementById('captureY').value),
@@ -291,21 +343,21 @@
           height: parseInt(document.getElementById('captureHeight').value)
         },
         buttons: {
-          keep: { x: parseInt(document.getElementById('keepX').value), y: parseInt(document.getElementById('keepY').value) },
+          keep: { x: -999, y: -999 }, // No longer needed, sending false coordinates
           roll: { x: parseInt(document.getElementById('rollX').value), y: parseInt(document.getElementById('rollY').value) }
         }
       };
       const result = await window.sniperAPI.saveConfig(config);
       if (result.success) {
         log('✓ Saved', 'success');
-        showNotif('Config sauvegardée!', 'success');
       } else {
-        log('✗ ' + result.error, 'error');
+        log('✗ Error: ' + result.error, 'error');
       }
     }
 
-    function loadModList(mods) {
+    function loadModList(mods = []) {
       const select = document.getElementById('modSelect');
+      select.innerHTML = '<option value="">Select...</option>';
       mods.forEach(mod => {
         const option = document.createElement('option');
         option.value = mod;
@@ -318,22 +370,24 @@
       const modName = document.getElementById('modSelect').value;
       const modValue = parseFloat(document.getElementById('modMin').value);
       if (!modName || isNaN(modValue)) {
-        showNotif('Remplis tous les champs!', 'error');
+        log('⚠ Please fill all fields', 'error');
         return;
       }
       const result = await window.sniperAPI.addCriteria({ mod: modName, min: modValue });
       if (result.success) {
-        log(`✓ ${modName} >= ${modValue}`, 'success');
+        log(`✓ Mod added: ${modName} >= ${modValue}`, 'success');
         document.getElementById('modSelect').value = '';
         document.getElementById('modMin').value = '';
         updateCriteriaList();
+      } else {
+        log(`⚠ Error: ${result.error}`, 'error');
       }
     }
 
     async function removeCriteria(index) {
       const result = await window.sniperAPI.removeCriteria(index);
       if (result.success) {
-        log('✓ Criterium removed', 'success');
+        log('✓ Mod removed', 'success');
         updateCriteriaList();
       }
     }
@@ -344,156 +398,70 @@
         const list = document.getElementById('criteriaList');
         const criteria = result.config.criteria;
         if (criteria.length === 0) {
-          list.innerHTML = '<div style="padding: 10px; color: #a0aec0; text-align: center;">Aucun critère</div>';
+          list.innerHTML = `<div style="padding: 10px; color: var(--text-muted); text-align: center; font-size: 0.85em;">No active mods</div>`;
           return;
         }
         list.innerHTML = criteria.map((crit, idx) => `
           <div class="criteria-item">
-            <div><strong style="color: #5b9fd8;">${crit.mod}</strong> <span style="color: #a0aec0;">≥ ${crit.min}</span></div>
-            <button class="btn-danger compact-button" onclick="removeCriteria(${idx})">✕</button>
+            <div><strong style="color: var(--text);">${crit.mod}</strong> <span style="color: var(--text-muted);">≥ ${crit.min}</span></div>
+            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.7em;" onclick="removeCriteria(${idx})">✕</button>
           </div>
         `).join('');
       }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       log('✓ App ready', 'success');
-      updateCriteriaList();
+      
+      // Écoute les logs envoyés par le script en arrière-plan (les stats lues)
+      if (window.sniperAPI.onBackendLog) {
+        window.sniperAPI.onBackendLog((msg, type) => log(msg, type));
+      }
+
+      await loadConfig(); // Automatically loads config and initializes backend
       updateStatus();
       updateButtons();
     });
 
     setInterval(updateStats, 1000);
   </script>
-
-  <!-- CALIBRATION OVERLAY -->
-  <div class="calibration-mode" id="calibrationMode">
-    <div class="zone-preview" id="zonePreview"></div>
-    <div class="crosshair" id="crosshair"></div>
-    <div class="calibration-info" id="calibrationInfo">
-      <div class="calib-instruction" id="calibInstr">Pointe le bouton Keep...</div>
-      <div class="calib-coords">Coordonnées: <span class="calib-value" id="calibCoords">X: 0, Y: 0</span></div>
-      <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #666;">
-        <div style="color: #aaa; font-size: 0.9em;">🖱️ Clique pour sélectionner</div>
-        <div style="color: #aaa; font-size: 0.9em;">🔴 ESC pour annuler</div>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
 
 <script>
-  // ==================== CALIBRATION MODE ====================
-  let calibrationState = null;
-  let calibrationStartX = null;
-  let calibrationStartY = null;
+  async function triggerCalibration(mode) {
+    log(`🎯 Calibration mode active... Click or Drag!`, 'info');
+    const result = await window.sniperAPI.startCalibration();
 
-  async function startCalibrationKeep() {
-    await startCalibration('keep', '📍 Clique sur le bouton KEEP');
-  }
+    if (result && result.success) {
+      const { x, y, width, height } = result.data;
+      const isPoint = width < 5 && height < 5; // Si la zone tirée est minuscule, on considère que c'est juste un clic
 
-  async function startCalibrationRoll() {
-    await startCalibration('roll', '📍 Clique sur le bouton ROLL');
-  }
-
-  async function startCalibrationRegion() {
-    await startCalibration('region', '📍 Clique sur le coin HAUT-GAUCHE de la zone des stats');
-  }
-
-  async function startCalibration(mode, instruction) {
-    const calibMode = document.getElementById('calibrationMode');
-    calibrationState = mode;
-    calibrationStartX = null;
-    calibrationStartY = null;
-
-    document.getElementById('calibInstr').textContent = instruction;
-    document.getElementById('cancelCalibBtn').style.display = 'block';
-    calibMode.classList.add('active');
-
-    log(`🎯 Mode calibrage: ${mode}`, 'info');
-  }
-
-  function cancelCalibration() {
-    const calibMode = document.getElementById('calibrationMode');
-    calibMode.classList.remove('active');
-    calibrationState = null;
-    document.getElementById('cancelCalibBtn').style.display = 'none';
-    log('✕ Calibrage annulé', 'info');
-  }
-
-  // Tracker la souris en mode calibrage
-  document.addEventListener('mousemove', (e) => {
-    if (!calibrationState) return;
-
-    const crosshair = document.getElementById('crosshair');
-    const coordsSpan = document.getElementById('calibCoords');
-
-    crosshair.style.left = (e.clientX - 15) + 'px';
-    crosshair.style.top = (e.clientY - 15) + 'px';
-    coordsSpan.textContent = `X: ${e.clientX}, Y: ${e.clientY}`;
-
-    // Si mode région, montrer la préview
-    if (calibrationState === 'region' && calibrationStartX !== null) {
-      const zonePreview = document.getElementById('zonePreview');
-      zonePreview.classList.add('active');
-      zonePreview.style.left = calibrationStartX + 'px';
-      zonePreview.style.top = calibrationStartY + 'px';
-      zonePreview.style.width = (e.clientX - calibrationStartX) + 'px';
-      zonePreview.style.height = (e.clientY - calibrationStartY) + 'px';
-    }
-  });
-
-  // Gérer les clics de calibrage
-  document.addEventListener('click', (e) => {
-    if (!calibrationState) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    const x = e.clientX;
-    const y = e.clientY;
-
-    if (calibrationState === 'region') {
-      if (calibrationStartX === null) {
-        // Première clic
-        calibrationStartX = x;
-        calibrationStartY = y;
-        document.getElementById('calibInstr').textContent = '📍 Clique sur le coin BAS-DROIT de la zone des stats';
-        log(`Coin haut-gauche: (${x}, ${y})`, 'info');
-      } else {
-        // Deuxième clic
-        const width = Math.abs(x - calibrationStartX);
-        const height = Math.abs(y - calibrationStartY);
-        
-        document.getElementById('captureX').value = calibrationStartX;
-        document.getElementById('captureY').value = calibrationStartY;
+      if (mode === 'roll') {
+        document.getElementById('rollX').value = x;
+        document.getElementById('rollY').value = y;
+        log(`✓ Roll button calibrated: X=${x}, Y=${y}`, 'success');
+      } else if (mode === 'region') {
+        if (isPoint) {
+           log(`⚠ For a region, click and drag the mouse!`, 'error');
+           return;
+        }
+        document.getElementById('captureX').value = x;
+        document.getElementById('captureY').value = y;
         document.getElementById('captureWidth').value = width;
         document.getElementById('captureHeight').value = height;
-
-        log(`✓ Région: X=${calibrationStartX}, Y=${calibrationStartY}, W=${width}, H=${height}`, 'success');
-        showNotif('Région calibrée! N\'oublie pas de sauvegarder.', 'success');
-        
-        cancelCalibration();
+        log(`✓ Stats region calibrated: X=${x}, Y=${y}, W=${width}, H=${height}`, 'success');
       }
-    } else if (calibrationState === 'keep') {
-      document.getElementById('keepX').value = x;
-      document.getElementById('keepY').value = y;
-      log(`✓ Keep: X=${x}, Y=${y}`, 'success');
-      showNotif('Bouton Keep calibré! N\'oublie pas de sauvegarder.', 'success');
-      cancelCalibration();
-    } else if (calibrationState === 'roll') {
-      document.getElementById('rollX').value = x;
-      document.getElementById('rollY').value = y;
-      log(`✓ Roll: X=${x}, Y=${y}`, 'success');
-      showNotif('Bouton Roll calibré! N\'oublie pas de sauvegarder.', 'success');
-      cancelCalibration();
+    } else {
+      log('✕ Calibration cancelled.', 'info');
     }
-  });
+  }
 
-  // ESC pour annuler
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && calibrationState) {
-      cancelCalibration();
-    }
-  });
+  function startCalibrationRoll() {
+    triggerCalibration('roll');
+  }
+
+  function startCalibrationRegion() {
+    triggerCalibration('region');
+  }
 </script>
-

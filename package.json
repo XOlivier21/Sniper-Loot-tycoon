@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "jimp": "^0.22.10",
+    "robotjs": "^0.7.0",
     "screenshot-desktop": "^1.12.7",
     "tesseract.js": "^5.0.0"
   },

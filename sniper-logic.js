@@ -1,11 +1,11 @@
-const FastPixelOCR = require('./ocr-reader-pixel');
+const OCRReader = require('./ocr-reader');
 const MouseAutomation = require('./mouse-automation');
 const fs = require('fs');
 const path = require('path');
 
 class SniperLogic {
   constructor(configPath = './config.json') {
-    this.ocr = new FastPixelOCR();
+    this.ocr = new OCRReader();
     this.mouse = new MouseAutomation();
     this.configPath = configPath;
     this.config = null;
@@ -15,6 +15,12 @@ class SniperLogic {
       kept: 0,
       sniped: 0
     };
+    this.onLog = null;
+  }
+
+  log(msg, type = 'info') {
+    console.log(msg);
+    if (this.onLog) this.onLog(msg, type);
   }
 
   // Charger la configuration
@@ -42,7 +48,7 @@ class SniperLogic {
 
   // Initialiser le sniper
   async initialize() {
-    // Pas besoin d'initialisation pour FastPixelOCR (pas de modèles ML)
+    await this.ocr.initialize(); // Initialise le vrai moteur OCR
     this.loadConfig();
   }
 
@@ -54,48 +60,60 @@ class SniperLogic {
     }
 
     this.isRunning = true;
-    console.log('Démarrage du sniper...');
-    console.log('Critères:', this.config.criteria);
+    this.log('Démarrage du sniper...', 'info');
 
     while (this.isRunning) {
       try {
-        // 1. Capturer les stats à l'écran
+        // 1. Cliquer sur Roll en premier pour générer des stats
+        console.log('Lancement du roll...');
+        await this.rollNext();
+
+        // 2. Pause pour laisser l'animation du jeu afficher le texte
+        await new Promise(resolve => 
+          setTimeout(resolve, this.config.rollDelay || 800)
+        );
+
+        // 3. Capturer les stats à l'écran
         const { x, y, width, height } = this.config.captureRegion;
         const ocrText = await this.ocr.readStatsFromRegion(x, y, width, height);
         
-        // 2. Extraire et parser les stats
+        // 4. Extraire et parser les stats
         const stats = this.ocr.parseStats(ocrText);
-        console.log('Stats détectées:', stats);
+        if (Object.keys(stats).length > 0) {
+          const statsStr = Object.entries(stats).map(([k, v]) => `${k}: ${v}`).join(' | ');
+          this.log(`🔍 Lu: ${statsStr}`, 'info');
+        } else {
+          // Si l'extraction échoue, on affiche le texte brut par sécurité
+          const cleanLog = ocrText.replace(/\n+/g, ' | ').trim();
+          if (cleanLog) {
+            this.log(`🔍 Brut: ${cleanLog}`, 'info');
+          }
+        }
         this.stats.rolled++;
 
-        // 3. Vérifier si les stats correspondent aux critères
-        if (this.ocr.matchesCriteria(stats, this.config.criteria)) {
-          console.log('✓ SNIPER! Item valide détecté!', stats);
-          await this.keepItem();
-          this.stats.sniped++;
-        } else {
-          console.log('✗ Stats insuffisantes, roll suivant...');
-          await this.rollNext();
+        // 5. Vérifier si les stats correspondent aux critères
+        if (Object.keys(stats).length > 0) {
+          const matchMode = this.config.matchMode || 'AND';
+          const matchResult = this.ocr.matchesCriteria(stats, this.config.criteria, matchMode);
+          if (matchResult.isMatch) {
+            this.log(`🎯 COMBO TROUVÉ ! ${matchResult.matchedMods.join(' ET ')}`, 'success');
+            this.stats.sniped++;
+            this.stop(); // On a trouvé nos stats ! Arrêt de la macro.
+          }
         }
-
-        // Pause entre les rolls
-        await new Promise(resolve => 
-          setTimeout(resolve, this.config.rollDelay || 1000)
-        );
 
       } catch (error) {
         console.error('Erreur pendant le sniper:', error);
       }
     }
 
-    console.log('Sniper arrêté');
-    console.log('Stats finales:', this.stats);
+    this.log('Sniper arrêté', 'info');
   }
 
   // Arrêter le sniper
   stop() {
     this.isRunning = false;
-    console.log('Arrêt du sniper...');
+    this.log('Arrêt du sniper...', 'info');
   }
 
   // Cliquer sur "Keep"

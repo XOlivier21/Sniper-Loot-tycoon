@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { margin: 0; overflow: hidden; background: rgba(0, 0, 0, 0.6); cursor: crosshair; user-select: none; }
+    #selection { position: absolute; border: 2px dashed #a33030; background: rgba(163, 48, 48, 0.15); pointer-events: none; display: none; }
+    #info { position: absolute; top: 20px; left: 20px; color: #d4c5a9; font-family: "Fontin", "Palatino Linotype", "Book Antiqua", Palatino, serif; background: rgba(10,10,10,0.9); padding: 15px; border-radius: 2px; border: 1px solid #755f3f; pointer-events: none; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.8); }
+    kbd { background: #222; padding: 2px 6px; border: 1px solid #555; border-radius: 2px; font-family: monospace; color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <strong>🎯 Calibration Mode</strong><br><br>
+    • <b>Point:</b> Single click (for Roll button)<br>
+    • <b>Region:</b> Click & Drag (for Stats zone)<br><br>
+    <kbd>ESC</kbd> to cancel
+  </div>
+  <div id="selection"></div>
+  
+  <script>
+    const { ipcRenderer } = require('electron');
+    let startX, startY;
+    const sel = document.getElementById('selection');
+
+    document.addEventListener('mousedown', (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+      sel.style.left = startX + 'px';
+      sel.style.top = startY + 'px';
+      sel.style.width = '0px';
+      sel.style.height = '0px';
+      sel.style.display = 'block';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (startX === undefined) return;
+      const currentX = e.clientX;
+      const currentY = e.clientY;
+      sel.style.left = Math.min(startX, currentX) + 'px';
+      sel.style.top = Math.min(startY, currentY) + 'px';
+      sel.style.width = Math.abs(currentX - startX) + 'px';
+      sel.style.height = Math.abs(currentY - startY) + 'px';
+    });
+
+    document.addEventListener('mouseup', (e) => {
+      const endX = e.clientX;
+      const endY = e.clientY;
+      const x = Math.min(startX, endX);
+      const y = Math.min(startY, endY);
+      const width = Math.abs(endX - startX);
+      const height = Math.abs(endY - startY);
+      ipcRenderer.send('calibration:done', { x, y, width, height });
+    });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ipcRenderer.send('calibration:cancel'); });
+  </script>
+</body>
+</html>
